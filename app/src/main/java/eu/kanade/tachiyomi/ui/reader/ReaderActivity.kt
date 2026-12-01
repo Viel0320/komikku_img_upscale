@@ -934,11 +934,9 @@ class ReaderActivity : BaseActivity() {
 
     private fun setDoublePageMode(viewer: PagerViewer) {
         val currentOrientation = resources.configuration.orientation
-        // VIEL --> auto double pages must not pair items while the split is enabled:
-        // a paired holder renders only its first page in split mode and drops the sibling.
+        // A paired holder renders only its first page in split mode, dropping the sibling.
         viewer.config.doublePages = currentOrientation == Configuration.ORIENTATION_LANDSCAPE &&
             !viewer.config.dualPageSplit
-        // VIEL <--
         viewModel.setDoublePages(viewer.config.doublePages)
     }
 

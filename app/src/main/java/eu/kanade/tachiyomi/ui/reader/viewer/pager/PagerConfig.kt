@@ -142,22 +142,18 @@ class PagerConfig(
             .register(
                 {
                     dualPageSplit = it
-                    // VIEL --> keep the split/merged-pages exclusivity symmetric: the
-                    // initial value above and the page-layout listener both disable
-                    // merged double pages while the split is on, but flipping the
-                    // toggle at runtime left doublePages stale, so holders kept a
-                    // sibling page whose image is never rendered.
                     if (!autoDoublePages) {
+                        // KMK -->
                         doublePages = readerPreferences.pageLayout().get() == PageLayout.DOUBLE_PAGES && !it
+                        // KMK <--
                     }
-                    // VIEL <--
                 },
                 {
                     imagePropertyChangedListener?.invoke()
-                    // The chapter reload for a pairing flip is owned by ReaderActivity's own
-                    // dualPageSplitPaged collector; recomputing doublePages here would run
-                    // after the value assignment above, so a comparison against the previous
-                    // value is always false and must not be reintroduced.
+                    // VIEL --> Skip upstream's reloadChapterListener call here: ReaderActivity's own
+                    // dualPageSplitPaged collector already calls reloadChapters(..., force = true),
+                    // so invoking it here would reload chapters twice.
+                    // VIEL <--
                     dualPageSplitChangedListener?.invoke(it)
                 },
             )
