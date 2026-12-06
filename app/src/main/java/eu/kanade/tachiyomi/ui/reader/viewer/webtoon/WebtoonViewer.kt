@@ -92,10 +92,10 @@ class WebtoonViewer(
     var currentPage: Any? = null
 
     private val threshold: Int =
-        // VIEL -->
+        // KMK -->
         readerPreferences
-            // VIEL <--
-            .readerHideThreshold()
+            // KMK <--
+            .readerHideThreshold
             .get()
             .threshold
 
@@ -180,7 +180,7 @@ class WebtoonViewer(
         }
 
         config.webtoonScaleTypeChangedListener = f@{ scaleType ->
-            if (!isContinuous && !readerPreferences.longStripGapSmartScale().get()) return@f
+            if (!isContinuous && !readerPreferences.longStripGapSmartScale.get()) return@f
 
             recycler.post {
                 recycler.doOnLayout doOnLayout@{

@@ -29,9 +29,9 @@ class AppUpdateChecker(
     suspend fun checkForUpdate(
         context: Context,
         forceCheck: Boolean = false,
-        // VIEL -->
-        autoUpdate: Boolean = AppUpdatePolicy.DISABLE_AUTO_DOWNLOAD !in exhPreferences.appShouldAutoUpdate().get(),
-        // VIEL <--
+        // KMK -->
+        autoUpdate: Boolean = AppUpdatePolicy.DISABLE_AUTO_DOWNLOAD !in exhPreferences.appShouldAutoUpdate.get(),
+        // KMK <--
     ): GetApplicationRelease.Result {
         return withIOContext {
             val result = getApplicationRelease.await(
@@ -42,6 +42,10 @@ class AppUpdateChecker(
                     versionName = BuildConfig.VERSION_NAME,
                     repository = getGithubRepo(peekIntoPreview),
                     forceCheck = forceCheck,
+                    // KMK -->
+                    // "What's coming" lists all upcoming changes, real updates go one version at a time
+                    peek = peekIntoPreview,
+                    // KMK <--
                 ),
             )
 

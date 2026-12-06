@@ -102,7 +102,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
 ) : FrameLayout(context, attrs, defStyleAttrs, defStyleRes) {
 
     private val alwaysDecodeLongStripWithSSIV by lazy {
-        Injekt.get<BasePreferences>().alwaysDecodeLongStripWithSSIV().get()
+        Injekt.get<BasePreferences>().alwaysDecodeLongStripWithSSIV.get()
     }
 
     // VIEL --> recreated on every attach so its collectors never outlive the view

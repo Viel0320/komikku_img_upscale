@@ -417,3 +417,15 @@ beta 2(W8A8)与 1.3.17 增强部分经维护者决定**合并为一次提交**(�
 2. **测试注释样式**:`QnnPrecisionPolicyTest` 的 `// KMK note:` 前缀改为普通注释(AGENTS.md 只定义 `// KMK -->` 岛语法,非标准前缀会干扰岛扫描)。
 
 两项改完后复跑 `spotlessCheck` 与 QnnPrecisionPolicyTest / ImageEnhancementCacheKeyTest / Waifu2xBackendResolutionTest,全部通过。
+
+## 11. Komikku 上游同步适配（15610e67e → ef838f342）
+
+合并 `komikku-app/komikku` 上游 48 个提交（Preference 属性化重构、`gradle/build-logic` 与 Version Catalog 合并、Reader 重试强制重下与并发锁、Updater 逐版本更新）时，与本分支超分/阅读器改造的交集处理如下：
+
+1. **`HttpPageLoader.kt`**：
+   - 采用上游 `loadPageExclusively`（按页 `Mutex` + `Semaphore(readerThreads)`），取代 §9.1-③ 的 `synchronized(page)` 原子认领；保留 `preloadSize` 按 `realCuganEnabled()` 切换以及 `internalLoadPage` 中的超分异步入队与 `CancellationException` 回退 `Queue`。
+   - **修复优先级语义冲突**：上游新增 `PriorityPage.RETRY = 2` 并对 `priority == PriorityPage.RETRY` 执行 `force = true`（跳过缓存重下）；本分支 `onPageSelected` 原硬编码 `2` 会与 `RETRY` 撞车导致每次翻页强制重下。已将常量拆分为 `RETRY = 3`、`SELECTED = 2`（`// VIEL` 标记），`onPageSelected` 改用 `PriorityPage.SELECTED`。
+2. **`ReaderPreferences.kt`**：采用上游的全部 `val ...: Preference<...>` 属性重构，同时在主构造函数中以 `// VIEL` 保留 `private val preferenceStore: PreferenceStore`，使既有 `realCugan*()` 超分偏好方法保持兼容而不扩大改动面。
+3. **`PagerConfig.kt`**：在 `dualPageSplitPaged` 变更回调中继续保留 `// VIEL` 跳过 `reloadChapterListener?.invoke(doublePages)` 的逻辑，避免与 `ReaderActivity` 重复重载章节。
+4. **`app/build.gradle.kts`**：迁移至上游 `mihon.gradle.*` 与 `ReplaceShortcutsPlaceholderTask`，移除旧 `shortcutHelper`，保留 `java.util.Properties`、`ncnnSdkDir`、`qnnHeadersDir`、`externalNativeBuild`、`viel` 构建变体及 QNN/LiteRT 依赖。
+5. **验证**：`spotlessApply` / `spotlessCheck`、`:app:compileDebugKotlin`、`:app:assembleViel`（产出 5 个 ABI/universal APK）全部通过。
